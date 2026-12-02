@@ -1,7 +1,7 @@
-
 import csv
 import json
 import logging
+import sys
 from pathlib import Path
 from kafka import KafkaProducer
 from kafka.errors import KafkaError
@@ -26,6 +26,7 @@ logging.basicConfig(
 producer = None
 sent_count = 0
 failed_count = 0
+fatal_error = False
 
 try:
     # Create Kafka Producer
@@ -41,7 +42,7 @@ try:
     logging.info("Connected to Kafka successfully.")
 
     # Read CSV file
-    with open(CSV_FILE, mode="r", encoding="utf-8", newline="") as file:
+    with open(CSV_FILE, mode="r", encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
 
         for row in reader:
@@ -62,6 +63,7 @@ try:
     producer.flush()
 
 except Exception as error:
+    fatal_error = True
     logging.error(f"Producer error: {error}")
 
 finally:
@@ -73,3 +75,6 @@ finally:
     print(f"Failed messages:   {failed_count}")
     print(f"Total processed:   {sent_count + failed_count}")
     print("=======================================")
+
+if failed_count > 0 or fatal_error:
+    sys.exit(1)
