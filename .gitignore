@@ -1,5 +1,16 @@
+
 .env
+.env.*
+!.env.example
+
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
+venv/
+
 spark/spark-warehouse/
+.sparkStaging/
+
+*.log
+.DS_Store
+Thumbs.db
