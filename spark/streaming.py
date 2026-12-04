@@ -1,3 +1,4 @@
+
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import from_json, col
 from pyspark.sql.types import (
@@ -6,6 +7,7 @@ from pyspark.sql.types import (
     StringType,
     IntegerType
 )
+from analytics import analyze_parking
 
 # 1. Create Spark Session
 spark = SparkSession.builder \
@@ -43,11 +45,16 @@ json_df = kafka_df.select(
 
 parking_df = json_df.select("data.*")
 
-# 5. Display streaming data
+# 5. Send streaming data to analytics and display it
+
+def process_batch(batch_df, batch_id):
+    analyze_parking(batch_df, batch_id)
+    batch_df.show(truncate=False)
+
+
 query = parking_df.writeStream \
     .outputMode("append") \
-    .format("console") \
-    .option("truncate", False) \
+    .foreachBatch(process_batch) \
     .option("checkpointLocation", "/tmp/parking-checkpoint") \
     .start()
 
