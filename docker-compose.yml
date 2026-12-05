@@ -1,3 +1,4 @@
+
 services:
   kafka:
     image: apache/kafka:3.9.0
@@ -79,8 +80,9 @@ services:
       - nifi_content:/opt/nifi/nifi-current/content_repository
       - nifi_provenance:/opt/nifi/nifi-current/provenance_repository
 
+  
   spark:
-    build: ./spark
+    build: ./spark_mongo
     image: smart-parking-spark:1
     container_name: spark
     user: root
@@ -92,10 +94,11 @@ services:
         condition: service_healthy
     environment:
       MONGO_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
-    command: ["sleep", "infinity"]
+      MONGO_DATABASE: smart_parking
     volumes:
-      - ./spark:/opt/app
+      - ./spark_mongo:/opt/app
       - spark_ivy:/tmp/ivy
+
 
 volumes:
   kafka_data:

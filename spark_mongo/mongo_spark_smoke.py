@@ -3,8 +3,16 @@ from pyspark.sql import SparkSession
 
 uri = os.environ["MONGO_URI"]
 
-spark = SparkSession.builder.appName("MongoSparkConnectorTest").getOrCreate()
-
+spark = (
+    SparkSession.builder
+    .appName("MongoSparkConnectorTest")
+    .config(
+        "spark.jars.packages",
+        "org.mongodb.spark:mongo-spark-connector_2.13:11.2.0"
+    )
+    .config("spark.jars.ivy", "/tmp/ivy")
+    .getOrCreate()
+)
 data = [(1, "connector works")]
 df = spark.createDataFrame(data, ["id", "status"])
 
